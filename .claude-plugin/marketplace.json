@@ -1,0 +1,7 @@
+{
+  "name": "cope",
+  "owner": { "name": "COPE" },
+  "plugins": [
+    { "name": "cope", "source": "./plugin" }
+  ]
+}

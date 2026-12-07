@@ -1,0 +1,15 @@
+# Spec
+
+* [Starting a confined Runner: the Dispatcher, the Guard and the Ledger](01-starting-a-confined-runner.md) - What the Dispatcher, the Guard and the Ledger must do for one Runner to be started with a task, kept inside it, recorded, and ended, with every "done" as a value that can be checked.
+* [The Gate outlives the seat](02-the-gate-outlives-the-seat.md) - Today the Gate is started by the Orc's seat and ends with it. When the CLI closes the page stops being served, Runners still working are ended at once (or cut at a time limit, which conflicts with spe
+* [Decision tickets, first cut](03-decision-tickets.md) - What the Tracker must do to keep an open question as a decision ticket beside the tickets that build, with what the Desk, the page and the Orc do with one: write, say which can be taken now, take up, put down, close with the answer, and list.
+* [Grilling](04-grilling.md) - The Grilling PlayBook, how the Orc grills by it, and what the Gate does for any PlayBook the Orc works by: starting the work, recording each round, and putting the decisions on their cards at the confirmation.
+* [Charting](05-charting.md) - The Charting PlayBook, the chart the Gate keeps, the three options at boot, a project's journeys as cards on its map, the Orc's instructions rewritten to follow the agreed walk, and one behaviour that shows the changed Plan pattern.
+* [Installing COPE from one folder](06-installing-cope-from-one-folder.md) - COPE handed over as one zip: what the zip holds, the author's name and folders cleaned out of what ships, the install program as a command of the Gate, what it writes and checks, and the trial on a machine that has never had COPE.
+* [The first pass of fixes from the walk](07-the-first-pass-of-fixes-from-the-walk.md) - One spec in five parts for what the user's walk of COPE showed: how programs and Runners are started, two research roles that read the machine and the Internet, bringing a map in from another project, removing, renaming and moving a part, and withdrawing or changing a ticket.
+* [The second pass of fixes](08-the-second-pass-of-fixes.md) - One spec in three parts: the Gate's record split by size and reached through an index, with large texts in side files; search and read capped, skipping binary files, ignored files and build folders; and five smaller fixes from the review of the whole of the first pass.
+* [The frontend pass](09-the-frontend-pass.md) - One spec in two slices: what the page of a project shows is arranged and connected better, with views in the card layout, plans and tickets that open, a readable Overview, Guidance and Settings, a Wiki that can be searched, and a Record entry that opens; the Gate sends the page seven read-only things it already holds.
+
+# Note
+
+* [Installing COPE from one folder: the trial](06-installing-cope-from-one-folder-the-trial.md) - The card the trial of the install is written down on: each thing a person does on a machine that has never had COPE, what they should see, and a place for what they saw. Nothing on it has been seen yet.

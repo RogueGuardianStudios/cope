@@ -1,0 +1,76 @@
+{
+  "pieces": [
+    { "name": "gate", "said": "the Gate program", "place": "bin/cope-gate.exe", "is": "file" },
+    { "name": "defaults_template", "said": "the template of the defaults", "place": "defaults.template.json", "is": "file" },
+    { "name": "playbook", "said": "the Runner PlayBook", "place": "playbooks/runner", "is": "folder" },
+    { "name": "workbooks", "said": "the WorkBooks", "place": "workbooks", "is": "folder" },
+    { "name": "plugin_marketplace", "said": "the marketplace file", "place": ".claude-plugin/marketplace.json", "is": "file" },
+    { "name": "plugin_manifest", "said": "the plugin's own file", "place": "plugin/.claude-plugin/plugin.json", "is": "file" },
+    { "name": "plugin_command_text", "said": "the text of the /cope command", "place": "plugin/commands/cope.md", "is": "file" }
+  ],
+  "map_checks": [
+    { "name": "the cards are OKF", "said": "the tool that checks the cards", "program": "python", "tool": "tools/okf/check.py", "args": ["{bundle}"] }
+  ],
+  "after_map_change": [
+    { "name": "write the indexes", "said": "the tool that writes the indexes", "program": "node", "tool": "tools/okf/index.mjs", "args": ["{bundle}"] }
+  ],
+  "defaults_file": ".cope/defaults.json",
+  "plugin": {
+    "name": "cope",
+    "marketplace_file": ".claude-plugin/marketplace.json",
+    "server_file": "plugin/.mcp.json",
+    "kept_under": ".claude",
+    "server": "cope",
+    "server_args": ["orc"]
+  },
+  "try": {
+    "version": ["version"],
+    "asks": { "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": "where_am_i", "arguments": {} } }
+  },
+  "command_file": {
+    "place": ".claude/commands/cope.md",
+    "text": "plugin/commands/cope.md",
+    "marker": "<!-- COPE's install wrote this file, for the COPE folder {folder} -->",
+    "says": [
+      "---",
+      "description: Take the Orc's seat for the project in this folder",
+      "---",
+      "",
+      "Read the file `{text}` now, whole. It holds the text of COPE's own command for taking the Orc's seat. Then follow it, from its first line to its last, as if it stood here in place of these words, for the project in the folder this session was started in.",
+      "",
+      "If that file is not there, do nothing else: tell the user that COPE's folder has been moved or removed. Tell them that, if it was moved, they put this right by opening COPE's folder, where it is now, in Claude Code and saying yes when Claude asks whether to install COPE: the install then mends the paths. If it was removed, they unpack COPE's zip again, open the folder that makes in Claude Code, and say yes when Claude asks whether to install COPE. Either way, projects that were set up before keep the old paths in their own settings, which the install does not change; the install's report says how to mend one."
+    ]
+  },
+  "needs": [
+    {
+      "name": "Claude Code",
+      "command": ["claude", "--version"],
+      "get": "Install Claude Code with its own installer: in PowerShell, run  irm https://claude.ai/install.ps1 | iex  and then open a new terminal."
+    },
+    {
+      "name": "git",
+      "command": ["git", "--version"],
+      "get": "Install Git for Windows from https://git-scm.com/download/win and then open a new terminal."
+    },
+    {
+      "name": "Beads",
+      "command": ["bd", "--version"],
+      "get": "Install Beads, the program bd, as its README says at https://github.com/steveyegge/beads and then open a new terminal."
+    },
+    {
+      "name": "Python",
+      "command": ["python", "--version"],
+      "get": "Install Python 3 from https://www.python.org/downloads/ with 'Add python.exe to PATH' ticked, and then open a new terminal."
+    },
+    {
+      "name": "Node",
+      "command": ["node", "--version"],
+      "get": "Install Node.js from https://nodejs.org/ and then open a new terminal."
+    },
+    {
+      "name": "the YAML library for Python",
+      "command": ["python", "-c", "import yaml; print(yaml.__version__)"],
+      "get": "Run  python -m pip install pyyaml  with the Python that is first on the PATH."
+    }
+  ]
+}

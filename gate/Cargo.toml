@@ -1,0 +1,11 @@
+[package]
+name = "cope-gate"
+version = "0.0.1"
+edition = "2021"
+description = "COPE's Gate: one process that the Orc's session starts, and that starts and confines Runners."
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
+getrandom = "0.2"
+ignore = "0.4"

@@ -1,0 +1,13 @@
+{
+  "cards": "map",
+  "tiers": {
+    "low": { "model": "claude-haiku-5-5", "effort": "low" },
+    "middle": { "model": "claude-sonnet-5-5", "effort": "medium" },
+    "high": { "model": "claude-sonnet-5-5", "effort": "high" }
+  },
+  "grants": [],
+  "command_environment": ["SYSTEMROOT", "PATH", "TEMP", "TMP", "PATHEXT", "APPDATA", "USERPROFILE", "LOCALAPPDATA", "PROGRAMDATA"],
+  "refusals": { "plain": 5, "probing": 1 },
+  "fix_rounds": 2,
+  "plan_rounds": 2
+}

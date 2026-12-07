@@ -1,0 +1,752 @@
+<title>COPE Macro Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: a working view, not a document. The graph and a detail panel side by side, the full connection list beneath. */
+:root {
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --sunk: #e8edf1;
+  --fg: #16212b;
+  --muted: #566573;
+  --line: #c3ccd4;
+  --accent: #0a6c74;
+  --accent-soft: #d9eef0;
+  --yes: #9a5200;
+  --yes-soft: #fbead2;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151a; --surface: #172028; --sunk: #1f2a33; --fg: #e4eaef; --muted: #98a6b3; --line: #35434f;
+    --accent: #5cc4cc; --accent-soft: #14383c; --yes: #f0b060; --yes-soft: #3d2c12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151a; --surface: #172028; --sunk: #1f2a33; --fg: #e4eaef; --muted: #98a6b3; --line: #35434f;
+  --accent: #5cc4cc; --accent-soft: #14383c; --yes: #f0b060; --yes-soft: #3d2c12; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 32px; }
+header h1 { font-family: var(--display); font-size: 30px; line-height: 1.1; margin: 0 0 6px; }
+header p { margin: 0; max-width: 72ch; color: var(--muted); }
+.stamp { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+h2 { font-family: var(--display); font-size: 20px; margin: 0; }
+h3 { margin: 0; font-size: 17px; }
+code { font-family: var(--mono); font-size: 0.88em; }
+section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lede { margin: 0; max-width: 72ch; color: var(--muted); }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+@media (max-width: 980px) { .work { grid-template-columns: minmax(0, 1fr); } }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; overflow-x: auto; min-width: 0; }
+.sheet svg { display: block; width: 100%; min-width: 820px; height: auto; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.bar button { font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+.bar button:hover { border-color: var(--accent); }
+.bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.key::before { content: ""; display: inline-block; width: 16px; height: 10px; margin-right: 6px; border: 1.5px solid var(--line); background: var(--surface); vertical-align: -1px; }
+.key.out::before { border-style: dashed; border-radius: 6px; background: var(--sunk); }
+
+/* SVG */
+.node, .conn { cursor: pointer; outline: none; }
+.node rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.3; }
+.node.out rect { fill: var(--sunk); stroke-dasharray: 5 4; }
+.node:hover rect, .node:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
+.node.on rect { stroke: var(--accent); stroke-width: 2.6; fill: var(--accent-soft); }
+.node.dim, .conn.dim { opacity: 0.28; }
+.node.has rect { stroke-width: 2; }
+.edge .ln { stroke: var(--muted); stroke-width: 1.2; fill: none; marker-end: url(#mk); }
+.edge .n { fill: var(--muted); font-family: var(--mono); font-size: 9.5px; }
+.edge.dim { opacity: 0.18; }
+.frame { fill: none; stroke: var(--line); stroke-width: 1.3; stroke-dasharray: 2 5; }
+.frametitle { fill: var(--muted); font-family: var(--font); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; }
+.port .ln { stroke-dasharray: 4 3; }
+.sheet { position: relative; }
+.up { position: absolute; top: 10px; right: 10px; z-index: 1; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+.up:hover { border-color: var(--accent); }
+.up:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.up[hidden] { display: none; }
+.trail { position: absolute; top: 13px; left: 14px; font-size: 12px; color: var(--muted); }
+.t { fill: var(--fg); font-family: var(--font); font-size: 13px; font-weight: 600; }
+.s { fill: var(--muted); font-family: var(--font); font-size: 11px; }
+.st { fill: var(--yes); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.05em; }
+.conn .ln { stroke: var(--muted); stroke-width: 1.4; fill: none; marker-end: url(#mk); }
+.conn .hit { stroke: transparent; stroke-width: 16; fill: none; }
+.conn .bg { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.conn .id { fill: var(--muted); font-family: var(--mono); font-size: 10px; }
+.conn:hover .ln, .conn:focus-visible .ln, .conn.on .ln { stroke: var(--accent); stroke-width: 2.2; marker-end: url(#mkOn); }
+.conn:hover .bg, .conn:focus-visible .bg, .conn.on .bg { stroke: var(--accent); fill: var(--accent-soft); }
+.conn.on .id { fill: var(--accent); font-weight: 500; }
+.mk { fill: var(--muted); }
+.mkOn { fill: var(--accent); }
+
+/* Detail */
+.detail { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 4px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.detail .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
+.chip.state { background: var(--yes-soft); color: var(--yes); }
+.detail .lab { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 3px; }
+.detail p { margin: 0; }
+.detail ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; }
+.links { display: flex; flex-direction: column; gap: 4px; }
+.links button { font: inherit; font-size: 13.5px; text-align: left; color: var(--fg); background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 6px; cursor: pointer; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
+.links button:hover { border-color: var(--line); background: var(--sunk); }
+.links button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.links .cid { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.links .sub { display: block; color: var(--muted); font-size: 12.5px; }
+.links button.cur { border-color: var(--accent); background: var(--accent-soft); }
+.jstep { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 4px 6px; font-size: 13.5px; }
+.opens { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.opens button { display: inline-block; font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); cursor: pointer; }
+.opens button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.none { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--yes-soft); color: var(--yes); }
+#stories td:first-child { font-family: var(--font); font-size: 14px; font-weight: 600; white-space: nowrap; }
+#stories td:last-child { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+
+/* Table */
+.tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--sunk); }
+tbody tr.on td { background: var(--accent-soft); }
+tbody tr.dim td { color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+#rows td:nth-child(2), #rows td:nth-child(3) { white-space: nowrap; }
+#arts td:first-child { font-family: var(--font); font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.cards > div { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; min-width: 0; }
+.cards h3 { font-size: 15px; margin-bottom: 6px; }
+.cards ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="stamp" id="stamp"></div>
+    <h1>COPE Macro Map</h1>
+    <p id="summary"></p>
+  </header>
+
+  <section id="live" hidden>
+    <h2>Now</h2>
+    <p class="lede" id="live-goal"></p>
+    <div class="cards">
+      <div><h3>Runners</h3><ul id="live-runners"></ul></div>
+      <div><h3>Needs attention</h3><ul id="live-inbox"></ul></div>
+      <div><h3>Landed, not yet in the project</h3><ul id="live-standing"></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="bar">
+      <button type="button" id="whole">Whole system</button>
+      <span>Select a part to read its card. Double-click a part with parts of its own to open it.</span>
+      <span class="key">Part of COPE</span>
+      <span class="key out">Outside party</span>
+      <span>An arrow points to the receiver. A badge names the connection.</span>
+    </div>
+    <div class="work">
+      <div class="sheet"><span class="trail" id="trail"></span><button type="button" class="up" id="up" hidden aria-label="Back up a level">↩ Up a level</button>
+        <svg viewBox="0 0 1040 600" role="img" aria-label="The Gate sits in the middle and connects to every other part: the Orc, the Store, Deterministic Tools, the Worker Runner, Guidance and the Frontend. The user talks only to the Orc. The Worker Runner reaches Claude Code and Git. The Gate reaches Beads. Deterministic Tools reach the workspace's own toolchain.">
+          <defs>
+            <marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0 0 L10 5 L0 10 z"/></marker>
+            <marker id="mkOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mkOn" d="M0 0 L10 5 L0 10 z"/></marker>
+          </defs>
+
+          <g class="conn" data-id="C15" tabindex="0" role="button" aria-label="Connection C15, Orc to Claude Code"><polyline class="ln" points="110,220 110,572 935,572 935,386"/><polyline class="hit" points="110,220 110,572 935,572 935,386"/><rect class="bg" x="505" y="564" width="30" height="16" rx="3"/><text class="id" x="520" y="576" text-anchor="middle">C15</text></g>
+          <g class="conn" data-id="C18" tabindex="0" role="button" aria-label="Connection C18, Agent host to Gate"><line class="ln" x1="895" y1="340" x2="602" y2="268"/><line class="hit" x1="895" y1="340" x2="602" y2="268"/><rect class="bg" x="700" y="308" width="30" height="16" rx="3"/><text class="id" x="715" y="320" text-anchor="middle">C18</text></g>
+          <g class="conn" data-id="C16" tabindex="0" role="button" aria-label="Connection C16, User to Frontend"><polyline class="ln" points="110,40 110,10 890,10 890,18"/><polyline class="hit" points="110,40 110,10 890,10 890,18"/><rect class="bg" x="215" y="2" width="30" height="16" rx="3"/><text class="id" x="230" y="14" text-anchor="middle">C16</text></g>
+          <g class="conn" data-id="C17" tabindex="0" role="button" aria-label="Connection C17, Deterministic Tools to Workspace"><line class="ln" x1="680" y1="394" x2="703" y2="375"/><line class="hit" x1="680" y1="394" x2="703" y2="375"/><rect class="bg" x="650" y="346" width="30" height="16" rx="3"/><text class="id" x="665" y="358" text-anchor="middle">C17</text></g>
+          <g class="conn" data-id="C1" tabindex="0" role="button" aria-label="Connection C1, User to Orc"><line class="ln" x1="110" y1="84" x2="110" y2="158"/><line class="hit" x1="110" y1="84" x2="110" y2="158"/><rect class="bg" x="97" y="112" width="26" height="16" rx="3"/><text class="id" x="110" y="124" text-anchor="middle">C1</text></g>
+          <g class="conn" data-id="C2" tabindex="0" role="button" aria-label="Connection C2, Orc to Gate"><line class="ln" x1="180" y1="175" x2="378" y2="175"/><line class="hit" x1="180" y1="175" x2="378" y2="175"/><rect class="bg" x="267" y="167" width="26" height="16" rx="3"/><text class="id" x="280" y="179" text-anchor="middle">C2</text></g>
+          <g class="conn" data-id="C3" tabindex="0" role="button" aria-label="Connection C3, Gate to Orc"><line class="ln" x1="380" y1="205" x2="182" y2="205"/><line class="hit" x1="380" y1="205" x2="182" y2="205"/><rect class="bg" x="267" y="197" width="26" height="16" rx="3"/><text class="id" x="280" y="209" text-anchor="middle">C3</text></g>
+          <g class="conn" data-id="C4" tabindex="0" role="button" aria-label="Connection C4, Gate to Store"><line class="ln" x1="405" y1="280" x2="405" y2="378"/><line class="hit" x1="405" y1="280" x2="405" y2="378"/><rect class="bg" x="392" y="321" width="26" height="16" rx="3"/><text class="id" x="405" y="333" text-anchor="middle">C4</text></g>
+          <g class="conn" data-id="C5" tabindex="0" role="button" aria-label="Connection C5, Gate to Deterministic Tools"><line class="ln" x1="570" y1="280" x2="570" y2="378"/><line class="hit" x1="570" y1="280" x2="570" y2="378"/><rect class="bg" x="557" y="321" width="26" height="16" rx="3"/><text class="id" x="570" y="333" text-anchor="middle">C5</text></g>
+          <g class="conn" data-id="C6" tabindex="0" role="button" aria-label="Connection C6, Gate to Worker Runner"><line class="ln" x1="600" y1="195" x2="758" y2="195"/><line class="hit" x1="600" y1="195" x2="758" y2="195"/><rect class="bg" x="667" y="187" width="26" height="16" rx="3"/><text class="id" x="680" y="199" text-anchor="middle">C6</text></g>
+          <g class="conn" data-id="C7" tabindex="0" role="button" aria-label="Connection C7, Worker Runner to Gate"><line class="ln" x1="760" y1="225" x2="602" y2="225"/><line class="hit" x1="760" y1="225" x2="602" y2="225"/><rect class="bg" x="667" y="217" width="26" height="16" rx="3"/><text class="id" x="680" y="229" text-anchor="middle">C7</text></g>
+          <g class="conn" data-id="C8" tabindex="0" role="button" aria-label="Connection C8, Gate to Guidance"><line class="ln" x1="420" y1="140" x2="420" y2="78"/><line class="hit" x1="420" y1="140" x2="420" y2="78"/><rect class="bg" x="407" y="100" width="26" height="16" rx="3"/><text class="id" x="420" y="112" text-anchor="middle">C8</text></g>
+          <g class="conn" data-id="C9" tabindex="0" role="button" aria-label="Connection C9, Frontend to Gate"><line class="ln" x1="800" y1="60" x2="602" y2="162"/><line class="hit" x1="800" y1="60" x2="602" y2="162"/><rect class="bg" x="688" y="103" width="26" height="16" rx="3"/><text class="id" x="701" y="115" text-anchor="middle">C9</text></g>
+          <g class="conn" data-id="C10" tabindex="0" role="button" aria-label="Connection C10, Gate to Beads"><line class="ln" x1="560" y1="140" x2="560" y2="72"/><line class="hit" x1="560" y1="140" x2="560" y2="72"/><rect class="bg" x="545" y="98" width="30" height="16" rx="3"/><text class="id" x="560" y="110" text-anchor="middle">C10</text></g>
+          <g class="conn" data-id="C11" tabindex="0" role="button" aria-label="Connection C11, Worker Runner to Claude Code"><line class="ln" x1="920" y1="240" x2="930" y2="338"/><line class="hit" x1="920" y1="240" x2="930" y2="338"/><rect class="bg" x="910" y="281" width="30" height="16" rx="3"/><text class="id" x="925" y="293" text-anchor="middle">C11</text></g>
+          <g class="conn" data-id="C12" tabindex="0" role="button" aria-label="Connection C12, Worker Runner to Git"><line class="ln" x1="800" y1="240" x2="772" y2="338"/><line class="hit" x1="800" y1="240" x2="772" y2="338"/><rect class="bg" x="771" y="281" width="30" height="16" rx="3"/><text class="id" x="786" y="293" text-anchor="middle">C12</text></g>
+          <g class="conn" data-id="C13" tabindex="0" role="button" aria-label="Connection C13, Deterministic Tools to Workspace toolchain"><line class="ln" x1="595" y1="436" x2="595" y2="494"/><line class="hit" x1="595" y1="436" x2="595" y2="494"/><rect class="bg" x="580" y="457" width="30" height="16" rx="3"/><text class="id" x="595" y="469" text-anchor="middle">C13</text></g>
+          <g class="conn" data-id="C14" tabindex="0" role="button" aria-label="Connection C14, Deterministic Tools to Store"><line class="ln" x1="510" y1="408" x2="482" y2="408"/><line class="hit" x1="510" y1="408" x2="482" y2="408"/><rect class="bg" x="480" y="358" width="30" height="16" rx="3"/><text class="id" x="495" y="370" text-anchor="middle">C14</text></g>
+
+          <g class="node out" data-id="user" tabindex="0" role="button" aria-label="User, outside party"><rect x="40" y="40" width="140" height="44" rx="22"/><text class="t" x="110" y="67" text-anchor="middle">User</text></g>
+          <g class="node" data-id="orc" tabindex="0" role="button" aria-label="Orc"><rect x="40" y="160" width="140" height="60" rx="4"/><text class="t" x="110" y="184" text-anchor="middle">Orc</text><text class="s" x="110" y="199" text-anchor="middle">agent seat</text><text class="st" x="110" y="212" text-anchor="middle">SKETCHED</text></g>
+          <g class="node" data-id="gate" tabindex="0" role="button" aria-label="Gate"><rect x="380" y="140" width="220" height="140" rx="4"/><text class="t" x="490" y="200" text-anchor="middle" style="font-size:16px">Gate</text><text class="s" x="490" y="218" text-anchor="middle">service</text><text class="st" x="490" y="234" text-anchor="middle">SKETCHED</text></g>
+          <g class="node" data-id="guidance" tabindex="0" role="button" aria-label="Guidance"><rect x="300" y="20" width="170" height="58" rx="4"/><text class="t" x="385" y="43" text-anchor="middle">Guidance</text><text class="s" x="385" y="58" text-anchor="middle">content store</text><text class="st" x="385" y="71" text-anchor="middle">SKETCHED</text></g>
+          <g class="node out" data-id="beads" tabindex="0" role="button" aria-label="Beads, outside party"><rect x="500" y="28" width="150" height="44" rx="22"/><text class="t" x="575" y="55" text-anchor="middle">Beads</text></g>
+          <g class="node" data-id="frontend" tabindex="0" role="button" aria-label="Frontend"><rect x="800" y="20" width="180" height="58" rx="4"/><text class="t" x="890" y="43" text-anchor="middle">Frontend</text><text class="s" x="890" y="58" text-anchor="middle">web app</text><text class="st" x="890" y="71" text-anchor="middle">SKETCHED</text></g>
+          <g class="node" data-id="runner" tabindex="0" role="button" aria-label="Worker Runner"><rect x="760" y="180" width="200" height="60" rx="4"/><text class="t" x="860" y="204" text-anchor="middle">Worker Runner</text><text class="s" x="860" y="219" text-anchor="middle">service</text><text class="st" x="860" y="232" text-anchor="middle">SKETCHED</text></g>
+          <g class="node out" data-id="git" tabindex="0" role="button" aria-label="Workspace, outside party"><rect x="700" y="340" width="130" height="44" rx="22"/><text class="t" x="765" y="367" text-anchor="middle">Workspace</text></g>
+          <g class="node out" data-id="claude" tabindex="0" role="button" aria-label="Agent host, outside party"><rect x="860" y="340" width="150" height="44" rx="22"/><text class="t" x="935" y="367" text-anchor="middle">Agent host</text></g>
+          <g class="node" data-id="store" tabindex="0" role="button" aria-label="Store"><rect x="330" y="380" width="150" height="56" rx="4"/><text class="t" x="405" y="402" text-anchor="middle">Store</text><text class="s" x="405" y="417" text-anchor="middle">library</text><text class="st" x="405" y="430" text-anchor="middle">SKETCHED</text></g>
+          <g class="node" data-id="tools" tabindex="0" role="button" aria-label="Deterministic Tools"><rect x="510" y="380" width="170" height="56" rx="4"/><text class="t" x="595" y="402" text-anchor="middle">Deterministic Tools</text><text class="s" x="595" y="417" text-anchor="middle">library</text><text class="st" x="595" y="430" text-anchor="middle">SKETCHED</text></g>
+          <g class="node out" data-id="toolchain" tabindex="0" role="button" aria-label="Workspace toolchain, outside party"><rect x="505" y="496" width="180" height="44" rx="22"/><text class="t" x="595" y="523" text-anchor="middle">Workspace toolchain</text></g>
+        </svg>
+      </div>
+
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stories: the test of the map</h2>
+    <p class="lede">A story walks the map step by step: who acts, and which connection carries each hand-off. A step that needs something the map lacks is a finding. Stories follow the same scale as the map. A journey is told from your side; each of its steps opens into macro stories; each of those will open into stories inside one part. A journey step with no story to open into is a gap: something you will do that the map has not walked. Select one to walk it on the graph.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Story</th><th>What it walks</th><th>Steps</th></tr></thead>
+        <tbody id="stories"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every connection</h2>
+    <p class="lede">A connection belongs to the level where both ends exist, so each is stated once, on the whole-system node. They are loose on purpose and get exact as the parts are worked out. Everything an agent does to the world goes through the Gate.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Id</th><th>From</th><th>To</th><th>Carries</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every artifact</h2>
+    <p class="lede">A part acts. An artifact is what a part produces, keeps or passes along. Connections carry artifacts, so making a connection exact means fixing the shape of what crosses it. Select one to see where it travels.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Artifact</th><th>What it is</th><th>Produced by</th><th>Read by</th></tr></thead>
+        <tbody id="arts"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>The vocabulary</h2>
+    <p class="lede">Few terms, each tied to an open standard where one exists. A term is added only when its absence caused a mistake we can point to.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Term</th><th>Means</th><th>Follows</th></tr></thead>
+        <tbody>
+          <tr><td>Part</td><td>Something that acts. Each part is an agent, which decides; code, which enforces; or storage, which keeps.</td><td>PROV: Agent</td></tr>
+          <tr><td>Artifact</td><td>Something produced, kept or passed along, with a shape that can be checked</td><td>PROV: Entity</td></tr>
+          <tr><td>Behaviour</td><td>A statement of how a part should act. It reads and produces artifacts.</td><td>No direct match. Closest is PROV's Plan, which is what is intended.</td></tr>
+          <tr><td>Connection</td><td>One part passes artifacts to another. Owned by the level where both ends exist.</td><td>Ours</td></tr>
+          <tr><td>Purpose</td><td>Why a part or artifact exists. A child's purpose serves its parent's.</td><td>Ours. Neither standard defines it.</td></tr>
+          <tr><td>Kind</td><td>What sort of thing something is, and which kind it is a narrower sort of</td><td>SKOS: Concept, broader</td></tr>
+          <tr><td>Part of</td><td>One thing sits inside another</td><td>Ours</td></tr>
+          <tr><td>Match</td><td>How closely a project's kind corresponds to one in a Domain ontology</td><td>SKOS: exact, close and broad match</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lede">PROV describes what happened; the map describes what should happen. So the map borrows PROV's names, and the record, which is the account of what did happen, can follow PROV closely. OWL itself is not used: it cannot report a missing purpose as an error, and the map's checks must.</p>
+  </section>
+
+  <section>
+    <h2>The check</h2>
+    <p class="lede">This page is built from the map's files, and every story is walked against the map as it is built: each actor must be a part, each hand-off must use a connection that touches that part, each artifact read must have been produced, and a part that is code or storage may never be marked as using judgement.</p>
+    <div class="cards">
+      <div><h3 id="check-title"></h3><ul id="check-problems"></ul></div>
+      <div><h3>Not walked yet</h3><ul id="check-notes"></ul></div>
+      <div>
+        <h3>Still provisional</h3>
+        <ul>
+          <li><b>Every entry is sketched.</b> The purposes of the Orc, Gate and Frontend are agreed; the Library and Runner follow your description.</li>
+          <li><b>Kinds</b> are plain words. No taxonomy is defined yet.</li>
+          <li><b>The Gate is opened one level,</b> into candidate parts being tested against the stories. No other part is broken down.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const { NODES, CONNS, ARTS, STORIES, JOURNEYS, PROBLEMS, NOTES, COUNTS, SUB } = DATA;
+
+// Where each node and connection is drawn. Changed by hand when the parts change.
+const LAYOUT = {
+  nodes: { user: [40, 40, 140, 44], orc: [40, 160, 140, 60], gate: [380, 150, 220, 150], beads: [500, 30, 150, 44], frontend: [800, 24, 180, 58], runner: [800, 170, 180, 60], library: [400, 400, 180, 58], "agent-host": [800, 300, 160, 44], workspace: [620, 430, 150, 44], "workspace-toolchain": [780, 500, 200, 44], "outside-source": [200, 470, 170, 44] },
+  conns: {
+    C1: [[110, 84], [110, 158]], C2: [[180, 180], [378, 180]], C3: [[380, 210], [182, 210]],
+    C4: [[440, 300], [440, 398]], C5: [[490, 300], [490, 398]], C8: [[540, 300], [540, 398]],
+    C6: [[600, 185], [798, 185]], C7: [[800, 215], [602, 215]],
+    C9: [[800, 60], [602, 165]], C10: [[560, 150], [560, 76]],
+    C11: [[600, 255], [798, 312]], C18: [[800, 334], [602, 282]],
+    C12: [[585, 300], [662, 428]], C13: [[600, 292], [860, 498]], C19: [[392, 300], [318, 468]],
+    C15: [[110, 220], [110, 572], [1010, 572], [1010, 322], [962, 322]], C16: [[110, 40], [110, 10], [890, 10], [890, 22]],
+  },
+  badge: { C13: 0.62, C15: 0.4, C16: 0.3 },
+};
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const detail = document.getElementById("detail");
+const rows = document.getElementById("rows");
+let current = { type: "node", id: "cope" };
+// Which level the graph shows: the whole system, or the inside of one part.
+let level = "cope";
+
+for (const c of CONNS) {
+  const tr = el("tr");
+  tr.dataset.id = c.id;
+  tr.tabIndex = 0;
+  for (const v of [c.id, NODES[c.from].title, NODES[c.to].title, c.carries]) tr.appendChild(el("td", "", v));
+  tr.addEventListener("click", () => select("conn", c.id));
+  tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select("conn", c.id); } });
+  rows.appendChild(tr);
+}
+
+function connButton(c, other) {
+  const b = el("button");
+  b.type = "button";
+  b.appendChild(el("span", "cid", c.id));
+  const body = el("span");
+  body.appendChild(document.createTextNode(other ? (c.from === other.me ? "to " + NODES[c.to].title : "from " + NODES[c.from].title) : NODES[c.from].title + " to " + NODES[c.to].title));
+  body.appendChild(el("span", "sub", c.carries));
+  b.appendChild(body);
+  b.addEventListener("click", () => select("conn", c.id));
+  return b;
+}
+function nodeButton(id, label) {
+  const b = el("button");
+  b.type = "button";
+  b.appendChild(el("span", "cid", label));
+  b.appendChild(el("span", "", NODES[id].title));
+  b.addEventListener("click", () => select("node", id));
+  return b;
+}
+function block(label, child) { const d = el("div"); d.appendChild(el("p", "lab", label)); d.appendChild(child); return d; }
+function artButton(id) {
+  const b = el("button");
+  b.type = "button";
+  b.appendChild(el("span", "cid", "→"));
+  const body = el("span");
+  body.appendChild(document.createTextNode(ARTS[id].title));
+  body.appendChild(el("span", "sub", ARTS[id].what));
+  b.appendChild(body);
+  b.addEventListener("click", () => select("art", id));
+  return b;
+}
+function artList(ids) { const d = el("div", "links"); for (const id of ids) d.appendChild(artButton(id)); return d; }
+const storyRows = document.getElementById("stories");
+{
+  const add = (id, label, what, steps, fn) => {
+    const tr = el("tr");
+    tr.dataset.id = id;
+    tr.tabIndex = 0;
+    for (const v of [label, what, String(steps)]) tr.appendChild(el("td", "", v));
+    tr.addEventListener("click", fn);
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
+    storyRows.appendChild(tr);
+  };
+  for (const [id, jn] of Object.entries(JOURNEYS)) add(id, "Journey " + jn.n, jn.title, jn.steps.length, () => select("journey", id));
+  for (const [id, s] of Object.entries(STORIES)) add(id, s.n + " " + s.title, s.what, s.steps.length, () => select("story", id));
+}
+const artsTable = document.getElementById("arts");
+for (const [id, a] of Object.entries(ARTS)) {
+  const tr = el("tr");
+  tr.dataset.id = id;
+  tr.tabIndex = 0;
+  for (const v of [a.title, a.what, a.by.map((p) => NODES[p].title).join(", "), a.readers.map((p) => NODES[p].title).join(", ")]) tr.appendChild(el("td", "", v));
+  tr.addEventListener("click", () => select("art", id));
+  tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select("art", id); } });
+  artsTable.appendChild(tr);
+}
+
+function render() {
+  detail.textContent = "";
+  const active = new Set();
+  const activeConns = new Set();
+  const activeArts = new Set();
+  if (current.type === "node") {
+    const n = NODES[current.id];
+    detail.appendChild(el("h3", "", n.title));
+    const meta = el("div", "meta");
+    if (n.outside) meta.appendChild(el("span", "chip", "outside party"));
+    else { meta.appendChild(el("span", "chip", n.nature && n.nature !== n.kind ? n.kind + " · " + n.nature : n.kind)); meta.appendChild(el("span", "chip state", n.state)); }
+    detail.appendChild(meta);
+    if (n.outside) detail.appendChild(block("What it is", el("p", "", n.outside)));
+    else {
+      detail.appendChild(block("Purpose", el("p", "", n.purpose)));
+      const ul = el("ul");
+      for (const b of n.behaviours) ul.appendChild(el("li", "", b));
+      detail.appendChild(block("Behaviours", ul));
+    }
+    if (current.id !== "cope") {
+      const makes = Object.keys(ARTS).filter((a) => ARTS[a].by.includes(current.id));
+      const reads = Object.keys(ARTS).filter((a) => ARTS[a].readers.includes(current.id));
+      if (makes.length) detail.appendChild(block("Produces", artList(makes)));
+      if (reads.length) detail.appendChild(block("Reads", artList(reads)));
+      for (const a of [...makes, ...reads]) activeArts.add(a);
+    }
+    if (current.id === "cope") {
+      detail.appendChild(block("Parts", el("p", "", COUNTS.parts + " parts and " + COUNTS.outside + " outside parties. Select one on the graph.")));
+    } else if (n.parent) {
+      const sub = SUB[n.parent];
+      const mine = CONNS.filter((c) => (sub.ports[c.id] || []).includes(current.id));
+      const list = el("div", "links");
+      for (const c of mine) { list.appendChild(connButton(c, { me: n.parent })); activeConns.add(c.id); }
+      detail.appendChild(block("Connections of the " + NODES[n.parent].title + " it uses", mine.length ? list : el("p", "", "None. It works only with the other parts.")));
+      const hand = el("div", "links");
+      const edges = sub.edges.filter((e) => e.from === current.id || e.to === current.id).sort((a, b) => b.n - a.n);
+      for (const e of edges) {
+        const other = e.from === current.id ? e.to : e.from;
+        hand.appendChild(nodeButton(other, (e.from === current.id ? "to" : "from") + " ×" + e.n));
+        active.add(other);
+      }
+      detail.appendChild(block("Hand-offs the stories show", edges.length ? hand : el("p", "", "None.")));
+      detail.appendChild(block("Steps", el("p", "", n.steps + " of the " + sub.steps + " steps the " + NODES[n.parent].title + " takes in the macro stories resolve to this part.")));
+      active.add(current.id);
+    } else {
+      const mine = CONNS.filter((c) => c.from === current.id || c.to === current.id);
+      const list = el("div", "links");
+      for (const c of mine) { list.appendChild(connButton(c, { me: current.id })); activeConns.add(c.id); active.add(c.from); active.add(c.to); }
+      detail.appendChild(block("Connections it uses", list));
+      if (!n.outside) {
+        const sub = SUB[current.id];
+        if (!sub) detail.appendChild(block("Its own parts", el("p", "", "Not broken down yet.")));
+        else {
+          const d = el("div", "links");
+          if (level !== current.id) {
+            const open = el("button", "", "Open this level, or double-click it on the graph");
+            open.type = "button";
+            open.addEventListener("click", () => openLevel(current.id));
+            d.appendChild(open);
+          }
+          for (const p of sub.parts) d.appendChild(nodeButton(p, String(NODES[p].steps)));
+          detail.appendChild(block("Its own parts, with the steps each takes", d));
+          const found = el("ul");
+          found.appendChild(el("li", "", sub.steps + " steps of the macro stories are taken by the " + n.title + ". " + sub.role + " of them only record, which is a role every part plays."));
+          const some = (label, items) => { if (!items.length) return; const li = el("li", "", label + " (" + items.length + ")"); const ul = el("ul"); for (const t of items) ul.appendChild(el("li", "", t)); li.appendChild(ul); found.appendChild(li); };
+          some("Steps that need more than one part, so are really more than one step", sub.split);
+          some("Steps no part takes, so a part is missing", sub.unplaced);
+          some("Steps that use a connection their part owns no piece of", sub.shared);
+          detail.appendChild(block("What resolving the stories found", found));
+        }
+      }
+      active.add(current.id);
+    }
+  } else if (current.type === "story") {
+    const s = STORIES[current.id];
+    detail.appendChild(el("h3", "", s.n + " " + s.title));
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", "chip", s.level ? "story inside the " + NODES[s.level].title : "macro story"));
+    meta.appendChild(el("span", "chip state", "sketched"));
+    detail.appendChild(meta);
+    detail.appendChild(block("What it walks", el("p", "", s.what + ". Select a step to see only that step on the graph.")));
+    const list = el("div", "links");
+    s.steps.forEach((st, i) => {
+      const b = el("button");
+      b.type = "button";
+      if (current.step === i) b.classList.add("cur");
+      b.appendChild(el("span", "cid", String(i + 1)));
+      const body = el("span");
+      body.appendChild(el("b", "", NODES[st[0]].title + ". "));
+      body.appendChild(document.createTextNode(st[1]));
+      body.appendChild(el("span", "sub", (st[4].length ? "over " + st[4].join(", ") : st[2].length ? "over " + st[2].join(", ") : s.level ? "inside the " + NODES[s.level].title : "inside the part") + (!s.level && st[3].length ? " · in the " + NODES[st[0]].title + ": " + st[3].map((p) => NODES[p].title).join(", then ") : "") + (st[5].length ? " · opens into " + st[5].join(", ") : "")));
+      b.appendChild(body);
+      b.addEventListener("click", () => select("story", current.id, current.step === i ? null : i));
+      list.appendChild(b);
+    });
+    detail.appendChild(block("Steps", list));
+    if (s.opens) { const ul = el("ul"); for (const o of s.opens) ul.appendChild(el("li", "", o)); detail.appendChild(block("Opens these steps of the level above", ul)); }
+    const shown = current.step === null ? s.steps : [s.steps[current.step]];
+    for (const st of shown) {
+      active.add(st[0]);
+      for (const cid of st[2]) { activeConns.add(cid); const c = CONNS.find((x) => x.id === cid); active.add(c.from); active.add(c.to); }
+    }
+    const ul = el("ul");
+    for (const f of s.found) ul.appendChild(el("li", "", f));
+    detail.appendChild(block("What walking it found", ul));
+  } else if (current.type === "journey") {
+    const JOURNEY = JOURNEYS[current.id];
+    detail.appendChild(el("h3", "", JOURNEY.title));
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", "chip", "journey"));
+    meta.appendChild(el("span", "chip state", "sketched"));
+    detail.appendChild(meta);
+    detail.appendChild(block("Told from", el("p", "", "Your side: what you do and what you see. Each step opens into macro stories.")));
+    const list = el("div", "links");
+    JOURNEY.steps.forEach((st, i) => {
+      const row = el("div", "jstep");
+      row.appendChild(el("span", "cid", String(i + 1)));
+      const body = el("div");
+      body.appendChild(el("b", "", st[0]));
+      body.appendChild(el("span", "sub", "You see: " + st[1]));
+      const opens = el("div", "opens");
+      if (st[2].length) for (const sid of st[2]) {
+        const b = el("button", "", STORIES[sid].n + " " + STORIES[sid].title);
+        b.type = "button";
+        b.addEventListener("click", () => select("story", sid));
+        opens.appendChild(b);
+      } else opens.appendChild(el("span", "none", "No story yet"));
+      body.appendChild(opens);
+      row.appendChild(body);
+      list.appendChild(row);
+    });
+    detail.appendChild(block("Steps", list));
+    const ul = el("ul");
+    for (const f of JOURNEY.found) ul.appendChild(el("li", "", f));
+    detail.appendChild(block("What walking it found", ul));
+  } else if (current.type === "art") {
+    const a = ARTS[current.id];
+    detail.appendChild(el("h3", "", a.title));
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", "chip", "artifact"));
+    meta.appendChild(el("span", "chip state", "sketched"));
+    detail.appendChild(meta);
+    detail.appendChild(block("What it is", el("p", "", a.what)));
+    detail.appendChild(block("Purpose", el("p", "", a.purpose)));
+    if (a.note) detail.appendChild(block("Note", el("p", "", a.note)));
+    const by = el("div", "links");
+    for (const p of a.by) by.appendChild(nodeButton(p, "by"));
+    detail.appendChild(block("Produced by", by));
+    const rd = el("div", "links");
+    for (const p of a.readers) rd.appendChild(nodeButton(p, "read"));
+    detail.appendChild(block("Read by", rd));
+    const over = CONNS.filter((c) => c.arts.includes(current.id));
+    if (over.length) {
+      const list = el("div", "links");
+      for (const c of over) { list.appendChild(connButton(c)); activeConns.add(c.id); active.add(c.from); active.add(c.to); }
+      detail.appendChild(block("Travels on", list));
+    }
+    for (const p of [...a.by, ...a.readers]) active.add(p);
+    activeArts.add(current.id);
+  } else {
+    const c = CONNS.find((x) => x.id === current.id);
+    detail.appendChild(el("h3", "", "Connection " + c.id));
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", "chip", "owned by COPE"));
+    meta.appendChild(el("span", "chip state", "loose"));
+    detail.appendChild(meta);
+    detail.appendChild(block("Carries", el("p", "", c.carries)));
+    if (c.arts.length) { detail.appendChild(block("Artifacts that cross it", artList(c.arts))); for (const a of c.arts) activeArts.add(a); }
+    const ends = el("div", "links");
+    ends.appendChild(nodeButton(c.from, "from"));
+    ends.appendChild(nodeButton(c.to, "to"));
+    detail.appendChild(block("Ends", ends));
+    detail.appendChild(block("Where it is stated", el("p", "", "On the whole-system node, the level where both ends exist. Neither end owns it.")));
+    for (const [pid, sub] of Object.entries(SUB)) if (c.from === pid || c.to === pid) {
+      const rows = sub.exact.filter((r) => r.of === c.id);
+      const inner = el("div", "links");
+      for (const r of rows) {
+        const b = nodeButton(r.part, r.id);
+        b.appendChild(el("span", "sub", r.carries));
+        inner.appendChild(b);
+      }
+      detail.appendChild(block("Inside the " + NODES[pid].title + ", made exact as", rows.length ? inner : el("p", "", "Not made exact yet.")));
+    }
+    activeConns.add(c.id); active.add(c.from); active.add(c.to);
+  }
+  if (level !== "cope") {
+    // Inside a part, light the parts a selection resolves to.
+    const sub = SUB[level];
+    if (current.type === "story") {
+      const s = STORIES[current.id];
+      for (const st of current.step === null ? s.steps : [s.steps[current.step]]) for (const p of st[3]) active.add(p);
+    } else if (!(current.type === "node" && NODES[current.id].parent)) {
+      for (const cid of activeConns) for (const p of sub.ports[cid] || []) active.add(p);
+    }
+  }
+  const all = (current.type === "node" && (current.id === "cope" || current.id === level)) || current.type === "journey";
+  storyRows.querySelectorAll("tr").forEach((tr) => {
+    const mine = (current.type === "story" && tr.dataset.id === current.id) || (current.type === "journey" && tr.dataset.id === current.id);
+    tr.classList.toggle("on", mine);
+  });
+  document.querySelectorAll(".node").forEach((g) => {
+    g.classList.toggle("on", current.type === "node" && g.dataset.id === current.id);
+    g.classList.toggle("dim", !all && !active.has(g.dataset.id));
+  });
+  document.querySelectorAll(".conn").forEach((g) => {
+    g.classList.toggle("on", !all && activeConns.has(g.dataset.id));
+    g.classList.toggle("dim", !all && !activeConns.has(g.dataset.id));
+  });
+  document.querySelectorAll(".edge").forEach((g) => g.classList.toggle("dim", !all && !(active.has(g.getAttribute("data-from")) && active.has(g.getAttribute("data-to")))));
+  rows.querySelectorAll("tr").forEach((tr) => {
+    tr.classList.toggle("on", !all && activeConns.has(tr.dataset.id));
+    tr.classList.toggle("dim", !all && !activeConns.has(tr.dataset.id));
+  });
+  artsTable.querySelectorAll("tr").forEach((tr) => {
+    tr.classList.toggle("on", !all && activeArts.has(tr.dataset.id));
+    tr.classList.toggle("dim", !all && !activeArts.has(tr.dataset.id));
+  });
+}
+function select(type, id, step) {
+  current = { type, id, step: step === undefined ? null : step };
+  // A part of a part is shown on its own level; any other part, on the whole system.
+  const want = type === "story" && STORIES[id].level ? STORIES[id].level : type !== "node" ? level : NODES[id].parent ?? (level === id ? id : "cope");
+  if (want !== level) { level = want; draw(); } else render();
+}
+function wire(sel, type) {
+  document.querySelectorAll(sel).forEach((g) => {
+    g.addEventListener("click", () => select(type, g.dataset.id));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(type, g.dataset.id); } });
+  });
+}
+// The graph is drawn from LAYOUT for the whole system, and laid out here for the inside of a part.
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.querySelector(".sheet svg");
+const defs = svg.querySelector("defs");
+const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+const upButton = document.getElementById("up");
+const trail = document.getElementById("trail");
+
+function drawWhole() {
+  for (const c of CONNS) {
+    const pts = LAYOUT.conns[c.id];
+    if (!pts) continue;
+    const g = mk("g", { class: "conn", "data-id": c.id, tabindex: "0", role: "button", "aria-label": "Connection " + c.id + ", " + NODES[c.from].title + " to " + NODES[c.to].title });
+    const s = pts.map((p) => p.join(",")).join(" ");
+    g.appendChild(mk("polyline", { class: "ln", points: s }));
+    g.appendChild(mk("polyline", { class: "hit", points: s }));
+    // The badge sits a fraction of the way along the path.
+    const lens = []; let total = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(d); total += d; }
+    let want = total * (LAYOUT.badge[c.id] ?? 0.5), bx = pts[0][0], by = pts[0][1];
+    for (let i = 0; i < lens.length; i++) { if (want <= lens[i]) { const f = want / lens[i]; bx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f; by = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f; break; } want -= lens[i]; }
+    const w = c.id.length > 2 ? 30 : 26;
+    g.appendChild(mk("rect", { class: "bg", x: bx - w / 2, y: by - 8, width: w, height: 16, rx: 3 }));
+    g.appendChild(mk("text", { class: "id", x: bx, y: by + 4, "text-anchor": "middle" }, c.id));
+    svg.appendChild(g);
+  }
+  for (const [id, [x, y, w, h]] of Object.entries(LAYOUT.nodes)) {
+    const n = NODES[id];
+    const out = !!n.outside;
+    const g = mk("g", { class: "node" + (out ? " out" : "") + (SUB[id] ? " has" : ""), "data-id": id, tabindex: "0", role: "button", "aria-label": n.title + (out ? ", outside party" : "") + (SUB[id] ? ". Double-click, or press O, to open its parts" : "") });
+    g.appendChild(mk("rect", { x, y, width: w, height: h, rx: out ? h / 2 : 4 }));
+    const cx = x + w / 2;
+    if (out) g.appendChild(mk("text", { class: "t", x: cx, y: y + h / 2 + 5, "text-anchor": "middle" }, n.title));
+    else {
+      const mid = y + h / 2;
+      g.appendChild(mk("text", { class: "t", x: cx, y: mid - 6, "text-anchor": "middle" }, n.title));
+      g.appendChild(mk("text", { class: "s", x: cx, y: mid + 9, "text-anchor": "middle" }, n.kind));
+      g.appendChild(mk("text", { class: "st", x: cx, y: mid + 22, "text-anchor": "middle" }, n.state.toUpperCase()));
+      if (SUB[id]) g.appendChild(mk("text", { class: "s", x: cx, y: mid + 42, "text-anchor": "middle" }, SUB[id].parts.length + " parts · double-click to open"));
+    }
+    svg.appendChild(g);
+  }
+}
+
+// The inside of one part: its parts in a grid, the hand-offs the stories show between them, and each connection
+// that crosses its edge as a port on the border, on the side its other end lies.
+function drawInside(id) {
+  const sub = SUB[id];
+  const F = { x: 170, y: 86, w: 700, h: 410 };
+  const bw = 150, bh = 50;
+  svg.appendChild(mk("rect", { class: "frame", x: F.x, y: F.y, width: F.w, height: F.h, rx: 6 }));
+  svg.appendChild(mk("text", { class: "frametitle", x: F.x + 14, y: F.y + 22 }, "INSIDE THE " + NODES[id].title.toUpperCase()));
+  const cols = Math.ceil(Math.sqrt(sub.parts.length)), lines = Math.ceil(sub.parts.length / cols);
+  const pos = {};
+  sub.parts.forEach((p, i) => { pos[p] = [F.x + (F.w / cols) * ((i % cols) + 0.5), F.y + 34 + ((F.h - 44) / lines) * (Math.floor(i / cols) + 0.5)]; });
+  // The point on b's box where a line from a meets it.
+  const edgeOf = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; const k = Math.min(dx ? (bw / 2 + 5) / Math.abs(dx) : 9, dy ? (bh / 2 + 5) / Math.abs(dy) : 9, 1); return [b[0] - dx * k, b[1] - dy * k]; };
+  const fmt = (pts) => pts.map((p) => p.map((v) => Math.round(v * 10) / 10).join(",")).join(" ");
+
+  for (const e of sub.edges) {
+    const a = pos[e.from], b = pos[e.to];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    // Two directions between the same pair are drawn side by side.
+    const ox = (-(b[1] - a[1]) / len) * 6, oy = ((b[0] - a[0]) / len) * 6;
+    const s = edgeOf(b, a), t = edgeOf(a, b);
+    const g = mk("g", { class: "edge", "data-from": e.from, "data-to": e.to });
+    g.appendChild(mk("polyline", { class: "ln", points: fmt([[s[0] + ox, s[1] + oy], [t[0] + ox, t[1] + oy]]) }));
+    g.appendChild(mk("text", { class: "n", x: (s[0] + t[0]) / 2 + ox * 2.2, y: (s[1] + t[1]) / 2 + oy * 2.2 + 3, "text-anchor": "middle" }, "×" + e.n));
+    svg.appendChild(g);
+  }
+
+  const side = { user: "l", orc: "l", beads: "t", frontend: "t", runner: "r", "agent-host": "r" };
+  const groups = { l: [], t: [], r: [], b: [] };
+  for (const c of CONNS.filter((c) => c.from === id || c.to === id)) groups[side[c.from === id ? c.to : c.from] || "b"].push(c);
+  for (const [where, conns] of Object.entries(groups)) {
+    // One port for each exact connection; a connection that was split shows as several.
+    const list = conns.flatMap((c) => { const rows = sub.exact.filter((r) => r.of === c.id); return rows.length ? rows.map((r) => ({ c, rid: r.id, part: r.part, carries: r.carries })) : [{ c, rid: c.id, part: null, carries: c.carries }]; });
+    list.forEach(({ c, rid, part, carries }, i) => {
+      const f = (i + 1) / (list.length + 1);
+      const label = rid + " " + NODES[c.from === id ? c.to : c.from].title;
+      const w = label.length * 6.3 + 18;
+      const at = where === "l" ? [F.x - 78, F.y + F.h * f] : where === "r" ? [F.x + F.w + 84, F.y + F.h * f] : where === "t" ? [F.x + F.w * f, F.y - 34 - (i % 2) * 24] : [F.x + F.w * f, F.y + F.h + 26 + (i % 3) * 24];
+      const g = mk("g", { class: "conn port", "data-id": c.id, tabindex: "0", role: "button", "aria-label": "Connection " + label + ": " + carries });
+      if (part) {
+        const inner = edgeOf(at, pos[part]);
+        g.appendChild(mk("polyline", { class: "ln", points: fmt(c.to === id ? [at, inner] : [inner, at]) }));
+      }
+      g.appendChild(mk("rect", { class: "bg", x: at[0] - w / 2, y: at[1] - 10, width: w, height: 20, rx: 10 }));
+      g.appendChild(mk("text", { class: "id", x: at[0], y: at[1] + 4, "text-anchor": "middle" }, label));
+      svg.appendChild(g);
+    });
+  }
+
+  for (const p of sub.parts) {
+    const n = NODES[p], [cx, cy] = pos[p];
+    const g = mk("g", { class: "node", "data-id": p, tabindex: "0", role: "button", "aria-label": n.title + ", a part of the " + NODES[id].title });
+    g.appendChild(mk("rect", { x: cx - bw / 2, y: cy - bh / 2, width: bw, height: bh, rx: 4 }));
+    g.appendChild(mk("text", { class: "t", x: cx, y: cy - 2, "text-anchor": "middle" }, n.title));
+    g.appendChild(mk("text", { class: "s", x: cx, y: cy + 14, "text-anchor": "middle" }, n.steps + " steps"));
+    svg.appendChild(g);
+  }
+}
+
+function draw() {
+  svg.textContent = "";
+  svg.appendChild(defs);
+  if (level === "cope") drawWhole(); else drawInside(level);
+  wire(".node", "node");
+  wire(".conn", "conn");
+  // A single click selects and shows the card. A double-click, or O, opens the level inside.
+  svg.querySelectorAll(".node").forEach((g) => {
+    g.addEventListener("dblclick", () => openLevel(g.dataset.id));
+    g.addEventListener("keydown", (e) => { if (e.key === "o" || e.key === "O") openLevel(g.dataset.id); });
+  });
+  upButton.hidden = level === "cope";
+  trail.textContent = level === "cope" ? "" : "COPE › " + NODES[level].title;
+  render();
+}
+function openLevel(id) {
+  if (!SUB[id] || level === id) return;
+  level = id;
+  current = { type: "node", id, step: null };
+  draw();
+}
+upButton.addEventListener("click", () => { const was = level; level = "cope"; current = { type: "node", id: was, step: null }; draw(); });
+document.getElementById("whole").addEventListener("click", () => select("node", "cope"));
+document.getElementById("stamp").textContent = "Built from the map · every node is sketched";
+document.getElementById("summary").textContent = "The " + COUNTS.parts + " parts of COPE, the " + COUNTS.outside + " outside parties, the " + COUNTS.conns + " connections between them, the " + COUNTS.arts + " artifacts those connections carry, and the " + COUNTS.stories + " stories and " + COUNTS.journeys + " journeys that walk them. Select a part, a connection, an artifact or a story.";
+document.getElementById("check-title").textContent = PROBLEMS.length ? PROBLEMS.length + " problems found" : "Every story walks";
+{
+  const p = document.getElementById("check-problems");
+  for (const t of PROBLEMS.length ? PROBLEMS : [COUNTS.stories + " stories, " + COUNTS.steps + " steps, checked against " + COUNTS.conns + " connections and " + COUNTS.arts + " artifacts. No problems."]) p.appendChild(el("li", "", t));
+  const n = document.getElementById("check-notes");
+  for (const t of NOTES.length ? NOTES : ["Every part, connection and artifact is touched by at least one story."]) n.appendChild(el("li", "", t));
+}
+// When the Gate serves this page it also says what is happening now. Opened anywhere else, that part stays hidden.
+(async function live() {
+  let s;
+  try {
+    const r = await fetch("state.json", { cache: "no-store" });
+    if (!r.ok) return;
+    s = await r.json();
+  } catch { return; }
+  const fill = (id, items, none) => {
+    const ul = document.getElementById(id);
+    ul.textContent = "";
+    for (const text of items.length ? items : [none]) ul.appendChild(el("li", "", text));
+  };
+  document.getElementById("live-goal").textContent = s.situation.goal || "No goal is pinned for this project.";
+  fill("live-runners", s.situation.runners.map((r) => r.session + (r.ticket ? " on " + r.ticket : "") + ": " + r.state + (r.cause ? ", " + r.cause : "")), "None in this sitting.");
+  fill("live-inbox", s.situation.inbox.map((e) => e.session + ": " + e.why), "Nothing.");
+  const st = s.standing || {};
+  fill("live-standing", st.not_yet_in_the_project ? [...st.files_that_differ, "At commit " + String(st.commit).slice(0, 10)] : [], "Nothing.");
+  document.getElementById("live").hidden = false;
+  setTimeout(live, 4000);
+})();
+draw();
+</script>
